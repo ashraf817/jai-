@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>my gallery ✦</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --card: #161616;
+      --accent: #ff3c5f;
+      --accent2: #00e5ff;
+      --accent3: #ffe600;
+      --text: #f0f0f0;
+      --muted: #555;
+      --border: #2a2a2a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* header */
+    header {
+      padding: 48px 40px 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 120px; height: 2px;
+      background: var(--accent);
+    }
+
+    .site-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+
+    .site-title span {
+      color: var(--accent);
+    }
+
+    .tagline {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      padding-bottom: 10px;
+    }
+
+    /* sticker badges in header */
+    .sticker {
+      display: inline-block;
+      font-family: 'Caveat', cursive;
+      font-size: 1rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      margin-left: auto;
+      align-self: center;
+      animation: wiggle 3s ease-in-out infinite;
+      cursor: default;
+    }
+
+    .sticker-red { background: var(--accent); color: #fff; }
+    .sticker-blue { background: var(--accent2); color: #000; }
+    .sticker-yellow { background: var(--accent3); color: #000; }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+
+    /* filter bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      padding: 20px 40px;
+      flex-wrap: wrap;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: lowercase;
+      letter-spacing: 1px;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(255,60,95,0.06);
+    }
+
+    /* gallery grid */
+    .gallery {
+      padding: 36px 40px 80px;
+      columns: 3;
+      column-gap: 16px;
+    }
+
+    @media (max-width: 900px) { .gallery { columns: 2; } }
+    @media (max-width: 560px) { .gallery { columns: 1; padding: 20px; } }
+
+    .card {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .card:nth-child(1)  { animation-delay: 0.05s; }
+    .card:nth-child(2)  { animation-delay: 0.10s; }
+    .card:nth-child(3)  { animation-delay: 0.15s; }
+    .card:nth-child(4)  { animation-delay: 0.20s; }
+    .card:nth-child(5)  { animation-delay: 0.25s; }
+    .card:nth-child(6)  { animation-delay: 0.30s; }
+    .card:nth-child(7)  { animation-delay: 0.35s; }
+    .card:nth-child(8)  { animation-delay: 0.40s; }
+    .card:nth-child(9)  { animation-delay: 0.45s; }
+    .card:nth-child(10) { animation-delay: 0.50s; }
+    .card:nth-child(11) { animation-delay: 0.55s; }
+    .card:nth-child(12) { animation-delay: 0.60s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:hover {
+      transform: translateY(-4px) rotate(0.4deg);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 0 0 1px var(--accent);
+      z-index: 2;
+    }
+
+    .card-img {
+      width: 100%;
+      display: block;
+      aspect-ratio: auto;
+      object-fit: cover;
+      transition: filter 0.3s;
+    }
+
+    .card:hover .card-img {
+      filter: saturate(1.3) brightness(1.05);
+    }
+
+    /* colored top stripe */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--stripe-color, var(--accent));
+      z-index: 1;
+    }
+
+    .card[data-cat="nature"]   { --stripe-color: #00e5ff; }
+    .card[data-cat="city"]     { --stripe-color: #ff3c5f; }
+    .card[data-cat="people"]   { --stripe-color: #ffe600; }
+    .card[data-cat="abstract"] { --stripe-color: #a855f7; }
+    .card[data-cat="animals"]  { --stripe-color: #22c55e; }
+
+    .card-info {
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title {
+      font-family: 'Caveat', cursive;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-tag {
+      font-size: 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 3px 8px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+    }
+
+    .tag-nature   { color: #00e5ff; }
+    .tag-city     { color: #ff3c5f; }
+    .tag-people   { color: #ffe600; }
+    .tag-abstract { color: #a855f7; }
+    .tag-animals  { color: #22c55e; }
+
+    /* like button */
+    .card-footer {
+      padding: 0 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .like-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: transform 0.2s;
+      line-height: 1;
+    }
+
+    .like-btn:hover { transform: scale(1.3); }
+    .like-btn.liked { animation: pop 0.3s ease; }
+
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.5); }
+      100% { transform: scale(1); }
+    }
+
+    .like-count {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    /* lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      backdrop-filter: blur(8px);
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .lb-inner {
+      max-width: 90vw;
+      max-height: 90vh;
+      position: relative;
+      transform: scale(0.9);
+      transition: transform 0.3s;
+    }
+
+    .lightbox.open .lb-inner {
+      transform: scale(1);
+    }
+
+    .lb-img {
+      max-width: 100%;
+      max-height: 80vh;
+      display: block;
+      border: 1px solid var(--border);
+    }
+
+    .lb-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+      color: var(--text);
+      padding: 12px 4px 0;
+      text-align: center;
+    }
+
+    .lb-close {
+      position: absolute;
+      top: -14px; right: -14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      font-family: 'Space Mono', monospace;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s;
+    }
+
+    .lb-close:hover { transform: rotate(90deg) scale(1.1); }
+
+    /* footer */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-top: 1px solid var(--border);
+    }
+
+    footer span { color: var(--accent); }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="site-title">my.<span>gallery</span></div>
+    <div class="tagline">photos i actually like ✦ updated whenever</div>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-left:auto; align-self:center;">
+    <span class="sticker sticker-red">✦ 2025</span>
+    <span class="sticker sticker-blue" style="animation-delay:0.5s">vibes only</span>
+    <span class="sticker sticker-yellow" style="animation-delay:1s">📷 12 shots</span>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <span class="filter-label">filter →</span>
+  <button class="filter-btn active" data-filter="all">all</button>
+  <button class="filter-btn" data-filter="nature">nature</button>
+  <button class="filter-btn" data-filter="city">city</button>
+  <button class="filter-btn" data-filter="people">people</button>
+  <button class="filter-btn" data-filter="abstract">abstract</button>
+  <button class="filter-btn" data-filter="animals">animals</button>
+</div>
+
+<div class="gallery" id="gallery">
+
+  <div class="card" data-cat="nature" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/forest1/600/800" alt="forest">
+    <div class="card-info">
+      <span class="card-title">deep forest</span>
+      <span class="card-tag tag-nature">nature</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">24 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="city" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/city2/600/500" alt="city">
+    <div class="card-info">
+      <span class="card-title">neon night</span>
+      <span class="card-tag tag-city">city</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">41 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="abstract" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/abstract3/600/700" alt="abstract">
+    <div class="card-info">
+      <span class="card-title">blur study</span>
+      <span class="card-tag tag-abstract">abstract</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">8 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="animals" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/animals4/600/600" alt="animals">
+    <div class="card-info">
+      <span class="card-title">found you</span>
+      <span class="card-tag tag-animals">animals</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">57 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="people" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/people5/600/900" alt="people">
+    <div class="card-info">
+      <span class="card-title">stranger #1</span>
+      <span class="card-tag tag-people">people</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">33 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="nature" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/water6/600/550" alt="water">
+    <div class="card-info">
+      <span class="card-title">still water</span>
+      <span class="card-tag tag-nature">nature</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">19 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="city" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/street7/600/650" alt="street">
+    <div class="card-info">
+      <span class="card-title">empty street</span>
+      <span class="card-tag tag-city">city</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">27 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="abstract" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/light8/600/750" alt="light">
+    <div class="card-info">
+      <span class="card-title">light leak</span>
+      <span class="card-tag tag-abstract">abstract</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">13 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="animals" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/cat9/600/500" alt="animal">
+    <div class="card-info">
+      <span class="card-title">sleepy boi</span>
+      <span class="card-tag tag-animals">animals</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">88 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="nature" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/sky10/600/850" alt="sky">
+    <div class="card-info">
+      <span class="card-title">golden hour</span>
+      <span class="card-tag tag-nature">nature</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">62 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="people" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/people11/600/700" alt="people">
+    <div class="card-info">
+      <span class="card-title">candid shot</span>
+      <span class="card-tag tag-people">people</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">45 likes</span>
+    </div>
+  </div>
+
+  <div class="card" data-cat="city" onclick="openLB(this)">
+    <img class="card-img" src="https://picsum.photos/seed/rooftop12/600/600" alt="rooftop">
+    <div class="card-info">
+      <span class="card-title">rooftop view</span>
+      <span class="card-tag tag-city">city</span>
+    </div>
+    <div class="card-footer">
+      <button class="like-btn" onclick="like(event,this)">🤍</button>
+      <span class="like-count">71 likes</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLB(event)">
+  <div class="lb-inner">
+    <button class="lb-close" onclick="closeLB()">✕</button>
+    <img class="lb-img" id="lb-img" src="" alt="">
+    <div class="lb-caption" id="lb-caption"></div>
+  </div>
+</div>
+
+<footer>made with ♥ by me · <span>gallery v1.0</span> · all rights reserved i guess</footer>
+
+<script>
+  // filter
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.card').forEach(card => {
+        if (f === 'all' || card.dataset.cat === f) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // like
+  function like(e, btn) {
+    e.stopPropagation();
+    const liked = btn.classList.toggle('liked');
+    btn.textContent = liked ? '❤️' : '🤍';
+    const countEl = btn.nextElementSibling;
+    let n = parseInt(countEl.textContent);
+    countEl.textContent = (liked ? n + 1 : n - 1) + ' likes';
+  }
+
+  // lightbox
+  function openLB(card) {
+    const img = card.querySelector('.card-img');
+    const title = card.querySelector('.card-title').textContent;
+    document.getElementById('lb-img').src = img.src;
+    document.getElementById('lb-caption').textContent = title;
+    document.getElementById('lightbox').classList.add('open');
+  }
+
+  function closeLB(e) {
+    if (!e || e.target === document.getElementById('lightbox') || e.target.classList.contains('lb-close')) {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLB({target: document.getElementById('lightbox')});
+  });
+</script>
+
+</body>
+</html>
